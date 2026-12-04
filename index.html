@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa 2026</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0b1d33;
+    --night2: #132f4c;
+    --red: #d7263d;
+    --red-dark: #a0182b;
+    --green: #1b7a4b;
+    --gold: #f4c95d;
+    --snow: #fdfbf7;
+    --ink: #1c2430;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: 'Nunito', system-ui, sans-serif;
+    color: var(--snow);
+    background: radial-gradient(ellipse at top, var(--night2), var(--night) 70%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  main { position: relative; z-index: 1; width: 100%; max-width: 720px; padding: 32px 20px 48px; flex: 1; display: flex; flex-direction: column; }
+  header { text-align: center; margin-bottom: 28px; }
+  h1 {
+    font-family: 'Mountains of Christmas', cursive;
+    font-size: clamp(2.6rem, 9vw, 4.4rem);
+    margin: 0; line-height: 1.05;
+    color: var(--gold);
+    text-shadow: 0 3px 0 var(--red-dark), 0 0 30px rgba(244,201,93,.35);
+  }
+  .subtitle { opacity: .8; margin-top: 8px; font-size: 1.05rem; }
+  .lights { display: flex; justify-content: center; gap: 14px; margin: 14px 0 0; }
+  .lights span { width: 12px; height: 18px; border-radius: 50% 50% 45% 45%; animation: blink 1.6s infinite; }
+  .lights span:nth-child(4n+1) { background: var(--red); }
+  .lights span:nth-child(4n+2) { background: var(--gold); animation-delay: .4s; }
+  .lights span:nth-child(4n+3) { background: #3ec37a; animation-delay: .8s; }
+  .lights span:nth-child(4n)   { background: #5aa9ff; animation-delay: 1.2s; }
+  @keyframes blink { 0%,100% { opacity: 1; box-shadow: 0 0 12px currentColor; } 50% { opacity: .35; box-shadow: none; } }
+
+  .card {
+    background: var(--snow); color: var(--ink);
+    border-radius: 22px; padding: 28px 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    position: relative;
+    border-top: 10px solid var(--red);
+  }
+  .card::before {
+    content: ''; position: absolute; left: 50%; top: -10px; width: 26px; height: 10px; transform: translateX(-50%);
+    background: var(--green);
+  }
+  .step { display: none; animation: pop .35s ease; }
+  .step.active { display: block; }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+  h2 { margin: 0 0 6px; font-size: 1.5rem; text-align: center; }
+  .hint { text-align: center; color: #5b6573; margin: 0 0 20px; }
+
+  .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .name-btn {
+    font: inherit; font-weight: 800; font-size: 1.05rem;
+    padding: 16px 10px; border-radius: 14px; cursor: pointer;
+    border: 2px solid #e4ded3; background: #fff; color: var(--ink);
+    transition: transform .12s, border-color .12s, background .12s;
+  }
+  .name-btn:hover { transform: translateY(-2px); border-color: var(--red); }
+  .name-btn.selected { background: var(--red); border-color: var(--red); color: #fff; }
+
+  .who { text-align: center; font-size: 1.15rem; margin: 0 0 18px; }
+  .who strong { color: var(--red); }
+  .field { display: flex; flex-direction: column; gap: 8px; max-width: 340px; margin: 0 auto; }
+  label { font-weight: 700; font-size: .95rem; }
+  input[type=text] {
+    font: inherit; font-size: 1.25rem; letter-spacing: .08em; text-align: center; text-transform: uppercase;
+    padding: 14px; border-radius: 12px; border: 2px solid #e4ded3; outline: none;
+  }
+  input[type=text]:focus { border-color: var(--green); }
+  .error { color: var(--red); font-weight: 700; min-height: 1.4em; text-align: center; margin: 4px 0 0; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+  .btn {
+    font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer;
+    padding: 14px 26px; border-radius: 999px; border: none;
+    background: var(--green); color: #fff;
+    box-shadow: 0 4px 0 #0f5232; transition: transform .1s, box-shadow .1s, opacity .2s;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0f5232; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: #5b6573; box-shadow: none; text-decoration: underline; padding: 14px 10px; }
+  .btn.red { background: var(--red); box-shadow: 0 4px 0 var(--red-dark); }
+
+  /* Roulement de tambour */
+  .drumroll { text-align: center; padding: 20px 0 10px; }
+  .drum { font-size: 6rem; display: inline-block; animation: rattle .09s infinite alternate; }
+  @keyframes rattle { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(6deg) translateY(-4px); } }
+  .drum-text { font-size: 1.4rem; font-weight: 800; margin-top: 12px; }
+  .dots span { animation: dot 1s infinite; opacity: 0; }
+  .dots span:nth-child(2) { animation-delay: .2s; }
+  .dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes dot { 50% { opacity: 1; } }
+  .shuffle { font-family: 'Mountains of Christmas', cursive; font-size: 2.4rem; color: var(--green); height: 3rem; margin-top: 10px; }
+
+  /* Révélation */
+  .reveal { text-align: center; padding: 10px 0; }
+  .reveal .intro { font-size: 1.15rem; color: #5b6573; margin: 0; }
+  .target {
+    font-family: 'Mountains of Christmas', cursive;
+    font-size: clamp(3rem, 14vw, 5.5rem); color: var(--red);
+    margin: 8px 0 4px; line-height: 1.1;
+    animation: zoom .7s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes zoom { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .gift { font-size: 3.4rem; }
+  .secret-note { margin-top: 16px; font-size: .95rem; color: #5b6573; }
+
+  footer { position: relative; z-index: 1; text-align: center; font-size: .85rem; opacity: .6; padding: 0 0 20px; }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+
+<main>
+  <header>
+    <h1>Secret Santa</h1>
+    <div class="subtitle">Noël 2026 — qui sera ton heureux élu ?</div>
+    <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </header>
+
+  <div class="card">
+    <!-- Étape 1 : choisir son nom -->
+    <section class="step active" id="step-name">
+      <h2>Qui es-tu ?</h2>
+      <p class="hint">Choisis ton prénom (et pas celui d'un autre 😇)</p>
+      <div class="names" id="names"></div>
+      <div class="actions">
+        <button class="btn" id="to-code" disabled>Valider</button>
+      </div>
+    </section>
+
+    <!-- Étape 2 : code perso -->
+    <section class="step" id="step-code">
+      <h2>Ton code secret</h2>
+      <p class="who">Bonjour <strong id="who-name"></strong> !</p>
+      <form class="field" id="code-form" autocomplete="off">
+        <label for="code">Entre le code que tu as reçu</label>
+        <input type="text" id="code" placeholder="EX : SAPIN123" autocapitalize="characters" spellcheck="false">
+        <p class="error" id="code-error"></p>
+        <div class="actions" style="margin-top:6px">
+          <button type="button" class="btn ghost" id="back">Ce n'est pas moi</button>
+          <button type="submit" class="btn red" id="reveal-btn">Découvrir 🥁</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Étape 3 : roulement de tambour -->
+    <section class="step" id="step-drum">
+      <div class="drumroll">
+        <div class="drum">🥁</div>
+        <div class="drum-text">Roulement de tambour<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+        <div class="shuffle" id="shuffle"></div>
+      </div>
+    </section>
+
+    <!-- Étape 4 : révélation -->
+    <section class="step" id="step-reveal">
+      <div class="reveal">
+        <div class="gift">🎅</div>
+        <p class="intro"><strong id="reveal-who"></strong>, tu es le Père Noël de…</p>
+        <div class="target" id="target"></div>
+        <div class="gift">🎁</div>
+        <p class="secret-note">Chut ! Garde-le pour toi jusqu'au jour J 🤫</p>
+        <div class="actions">
+          <button class="btn ghost" id="restart">Cacher et revenir à l'accueil</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>Fait avec ❄️ pour Noël 2026</footer>
+
+<script>
+const DATA = {"iter":200000,"people":[{"name":"Mathias","s":"Lg718UhbpbAnBr3GQ2w1Ig==","i":"9Qwm3YlQoSUT4KnI","c":"8jmVmRSbuLtpCelj+4TKAvrgyMI="},{"name":"Aurianne","s":"+mnK0z+RShLNoRWbF3tjTA==","i":"73TVHYhfw0k38F2w","c":"kFWhyqcHhi1+xJhJsAwChgU2gEnR"},{"name":"Agnes","s":"4EZMv5chhaMTNP4ZyARAqQ==","i":"6COGeLX7AQCYTeej","c":"HP0MK/RI0E+/a5eH4KDFDQe37jN3Bg=="},{"name":"Martine","s":"xPSA9MkbLj7YNPRL/WSvPQ==","i":"wX1507f1xPAy5M6M","c":"M8tt0Si4zZSXeuUMbavMMhxBV6M="},{"name":"Sophie","s":"+lLnQlMNsu0N5GhP6C9bcw==","i":"HrbTx2No5JhO/0OR","c":"rWWJIXHAH5Ti6a5Cznzei8tBPLNfTuNaww=="},{"name":"Delphine","s":"szuTrXeD4bHnDNa9Ub2K0A==","i":"hfJeAuu9BUNgZ6JO","c":"dsmRoQfBaiyTiKXLGlIiC4TKy0p2lms="},{"name":"Sana","s":"1fetPUXeOqTOb8xz4rTIZA==","i":"0rd5E9EQ2/+YMoyb","c":"FvfLSGD9PkvoLbFPo3MIpZL/c/FMOGk="},{"name":"Charlène","s":"F6rhEVhl5pVbquTkmsg1yQ==","i":"vjkEOnSpARS3hX/y","c":"CC3XVValEGTOwKHAkYRlOT0WcM1NY/br"},{"name":"Sano","s":"OB6xhrvpcOBmNeWCKbAOWA==","i":"h2DGOd8OZbyKzPXZ","c":"9uynOB9ZmdKGxQXb5wsWeIIDNF30N+bo"}]};
+
+const $ = (id) => document.getElementById(id);
+let selected = null;
+
+function show(id) {
+  document.querySelectorAll('.step').forEach((s) => s.classList.toggle('active', s.id === id));
+}
+
+// --- Étape 1 : liste des prénoms ---
+DATA.people.forEach((p) => {
+  const b = document.createElement('button');
+  b.className = 'name-btn';
+  b.textContent = p.name;
+  b.onclick = () => {
+    document.querySelectorAll('.name-btn').forEach((x) => x.classList.remove('selected'));
+    b.classList.add('selected');
+    selected = p;
+    $('to-code').disabled = false;
+  };
+  $('names').appendChild(b);
+});
+
+$('to-code').onclick = () => {
+  if (!selected) return;
+  $('who-name').textContent = selected.name;
+  $('code').value = '';
+  $('code-error').textContent = '';
+  show('step-code');
+  setTimeout(() => $('code').focus(), 50);
+};
+$('back').onclick = () => show('step-name');
+
+// --- Déchiffrement ---
+const norm = (s) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+async function decrypt(person, code) {
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(norm(code)), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: unb64(person.s), iterations: DATA.iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(person.i) }, key, unb64(person.c));
+  return new TextDecoder().decode(pt);
+}
+
+$('code-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const code = $('code').value;
+  const err = $('code-error');
+  if (!norm(code)) { err.textContent = 'Entre ton code 🙂'; return; }
+  $('reveal-btn').disabled = true;
+  err.textContent = '';
+  let target;
+  try {
+    target = await decrypt(selected, code);
+  } catch {
+    $('reveal-btn').disabled = false;
+    err.textContent = 'Code incorrect… le Père Noël te surveille 👀';
+    const input = $('code');
+    input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
+    return;
+  }
+  $('reveal-btn').disabled = false;
+  runDrumroll(target);
+};
+
+// --- Roulement de tambour (son généré, aucun fichier) ---
+const DRUM_MS = 3800;
+function playDrumroll() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+
+    const hit = (t, gainVal, freq = 900, dur = 0.07) => {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 0.8;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(gainVal, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(bp).connect(g).connect(ctx.destination);
+      src.start(t, Math.random() * 0.5, dur + 0.02);
+    };
+    const now = ctx.currentTime + 0.05;
+    const total = DRUM_MS / 1000 - 0.3;
+    let t = 0;
+    while (t < total) {
+      const p = t / total;
+      hit(now + t, 0.15 + 0.45 * p);
+      t += 0.075 - 0.035 * p; // accélère
+    }
+    // Coup final : grosse caisse + cymbale
+    const end = now + total + 0.05;
+    const osc = ctx.createOscillator(); const og = ctx.createGain();
+    osc.frequency.setValueAtTime(120, end); osc.frequency.exponentialRampToValueAtTime(45, end + 0.4);
+    og.gain.setValueAtTime(0.9, end); og.gain.exponentialRampToValueAtTime(0.001, end + 0.5);
+    osc.connect(og).connect(ctx.destination); osc.start(end); osc.stop(end + 0.55);
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5000;
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(0.5, end); cg.gain.exponentialRampToValueAtTime(0.001, end + 1.4);
+    src.connect(hp).connect(cg).connect(ctx.destination); src.start(end);
+  } catch (e) { /* pas de son, tant pis */ }
+}
+
+function runDrumroll(target) {
+  show('step-drum');
+  playDrumroll();
+  const names = DATA.people.map((p) => p.name);
+  const el = $('shuffle');
+  let delay = 60, elapsed = 0;
+  const tick = () => {
+    el.textContent = names[Math.floor(Math.random() * names.length)];
+    elapsed += delay;
+    delay = Math.min(delay * 1.08, 400);
+    if (elapsed < DRUM_MS - 250) setTimeout(tick, delay);
+    else el.textContent = '?';
+  };
+  tick();
+  setTimeout(() => {
+    $('reveal-who').textContent = selected.name;
+    $('target').textContent = target;
+    show('step-reveal');
+    burst();
+  }, DRUM_MS);
+}
+
+$('restart').onclick = () => {
+  selected = null;
+  document.querySelectorAll('.name-btn').forEach((x) => x.classList.remove('selected'));
+  $('to-code').disabled = true;
+  $('target').textContent = '';
+  show('step-name');
+};
+
+// --- Neige ---
+(() => {
+  const c = $('snow'), x = c.getContext('2d');
+  let flakes = [];
+  const resize = () => {
+    c.width = innerWidth; c.height = innerHeight;
+    flakes = Array.from({ length: Math.round(innerWidth / 9) }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: Math.random() * 2.6 + 0.6, s: Math.random() * 0.8 + 0.3, w: Math.random() * 2 * Math.PI,
+    }));
+  };
+  resize(); addEventListener('resize', resize);
+  (function loop() {
+    x.clearRect(0, 0, c.width, c.height);
+    x.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of flakes) {
+      f.y += f.s; f.w += 0.01; f.x += Math.sin(f.w) * 0.4;
+      if (f.y > c.height + 5) { f.y = -5; f.x = Math.random() * c.width; }
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill();
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+
+// --- Confettis ---
+function burst() {
+  const c = $('confetti'), x = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const colors = ['#d7263d', '#f4c95d', '#1b7a4b', '#5aa9ff', '#ffffff'];
+  const parts = Array.from({ length: 180 }, () => ({
+    x: c.width / 2, y: c.height / 2.4,
+    vx: (Math.random() - 0.5) * 16, vy: Math.random() * -15 - 4,
+    w: Math.random() * 8 + 4, h: Math.random() * 5 + 3,
+    r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
+    col: colors[Math.floor(Math.random() * colors.length)],
+  }));
+  let frames = 0;
+  (function loop() {
+    x.clearRect(0, 0, c.width, c.height);
+    for (const p of parts) {
+      p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.col;
+      x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore();
+    }
+    if (++frames < 240) requestAnimationFrame(loop);
+    else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+</script>
+</body>
+</html>
